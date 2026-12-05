@@ -6,6 +6,7 @@
   <title>Kim Fransman</title>
   <meta name="description" content="Kim Fransman: developer with 20+ years in web, mobile, backend and leadership. Golf nerd. Designs and 3D-prints things, sometimes with electronics inside.">
   <link rel="canonical" href="https://fransman.se/">
+  <link rel="alternate" type="text/markdown" href="https://fransman.se/index.md">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Kim Fransman">
   <meta property="og:description" content="Developer of stuff, golf nerd, designs and 3D-prints things.">
@@ -20,8 +21,10 @@
     "@type": "Person",
     "name": "Kim Fransman",
     "url": "https://fransman.se/",
+    "description": "Developer in Stockholm with 20+ years in web, mobile, backend and leadership, now co-founder and lead developer at an early-stage AI startup. Golf nerd who designs and 3D-prints things, sometimes with electronics inside.",
     "image": "https://fransman.se/2.png",
-    "jobTitle": "Developer",
+    "jobTitle": "Co-founder & Lead Developer",
+    "homeLocation": { "@type": "Place", "name": "Stockholm, Sweden" },
     "sameAs": [
       "https://github.com/kimf",
       "https://www.linkedin.com/in/kimfransman",
@@ -151,7 +154,7 @@
 
     /* Avatar in a frame with crosshair marks on two corners (the hub's .frame). */
     .frame { position: relative; border: 1px solid var(--rule); }
-    .frame::before, .frame::after, .tee::after {
+    .frame::before, .frame::after, .tee::after, .links li::before, .links li::after {
       content: "";
       position: absolute;
       width: 9px;
@@ -174,9 +177,26 @@
     .body { padding: 0 1rem 2.5rem; max-width: 65ch; line-height: 1.65; }
     .body p { margin: 1rem 0 0; color: var(--muted); }
     .body p:first-child { color: var(--paper); }
+    /* Roles: a quiet list in the side column, for those who want more. */
+    .roles { margin: 1.5rem 0 0; padding: 0; list-style: none; line-height: 1.5; color: var(--muted); }
+    /* Years in a fixed column so long roles wrap under the role, not under the year. */
+    .roles li { display: grid; grid-template-columns: 9ch 1fr; column-gap: 1.25rem; }
+    .roles li + li { margin-top: 0.75rem; }
+    .roles span { color: var(--blueprint); }
+    .body .roles-more { margin-top: 0.75rem; }
 
-    .links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; padding: 1.5rem 1rem; list-style: none; }
-    .links a { display: inline-block; border: 1px solid var(--rule); padding: 0.5rem 1rem; }
+    .links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; padding: 1.5rem 1rem 2.5rem; list-style: none; }
+    /* Equal-width cells across the column; basis 0 + max-content min-width keeps them equal yet wraps on narrow phones. */
+    .links li { position: relative; flex: 1 1 0; min-width: max-content; }
+    /* Buttons a step more visible than the structural rules, so they read as links rather than grid. */
+    .links a { display: block; text-align: center; border: 1px solid color-mix(in srgb, var(--rule) 70%, var(--paper)); padding: 0.5rem 1rem; }
+    /* Hover: the avatar frame's crosshair corners. */
+    .links li::before { top: -5px; left: -5px; }
+    .links li::after { bottom: -5px; right: -5px; }
+    .links li::before, .links li::after { opacity: 0; }
+    .links li:hover::before, .links li:hover::after { opacity: 1; }
+    .links a::after { content: " ↗"; content: " ↗" / ""; color: var(--muted); }
+    .links a:hover::after { color: inherit; }
     .links a:hover { border-color: var(--paper); }
 
 
@@ -188,10 +208,10 @@
       .hero .frame { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
       .avatar { width: 112px; height: 112px; padding: 8px; }
     }
-    /* Desktop: About and Elsewhere side by side, split by a rule. */
+    /* Desktop: About on the left, sized to the text; Elsewhere and Roles on the right, split by a rule. Phones stack them in that order. */
     @media (min-width: 900px) {
-      .cols { display: grid; grid-template-columns: 1fr 26rem; }
-      .cols > section + section { border-left: 1px solid var(--rule); }
+      .cols { display: grid; grid-template-columns: minmax(0, calc(65ch + 4rem)) minmax(22rem, 1fr); }
+      .cols > div + div { border-left: 1px solid var(--rule); }
     }
   </style>
 </head>
@@ -210,23 +230,43 @@
   </section>
 
   <div class="cols">
+  <div>
   <section>
   <p class="label mono"><span class="tee">02</span><span>About</span></p>
   <div class="body">
-    <p>I'm a developer with 20+ years of experience, from web and mobile to backend, devops and leadership. These days, I mostly try to say no more often.</p>
-    <p>I have a long and fruitful relationship with JavaScript, HTML &amp; CSS, and sometimes I even do some product design, interaction design, UX design, growth-hacking and other cool buzzwords needed to deliver stuff humans love to use.</p>
-    <p>At work, I plan, strategize and produce stuff, preferably for both backend and frontend, and sometimes I do mobile stuff as well, mainly with React Native and Kotlin Multiplatform.</p>
-    <p>I also design things in CAD and 3D-print them: keyboards, mostly, and things that fix an everyday annoyance or make a round of golf a little better.</p>
+    <p>I'm a developer with 20+ years of experience. Right now I'm co-founder and lead developer at an early-stage startup building an AI product for a traditional industry.</p>
+    <p>I have a long and fruitful relationship with JavaScript, HTML &amp; CSS. I've built web apps with React, Next.js, Astro, Ruby on Rails and Go, mobile apps with React Native, Android and Kotlin Multiplatform, and the backends and devops behind them. Sometimes I even do product design, UX and other cool buzzwords needed to deliver stuff humans love to use.</p>
+    <p>I've also led, in a few different ways: as tech lead, steering development teams; as team lead, coaching people as their closest manager; and as tech director and later engineering manager, on the management team with strategy, budget and business responsibility.</p>
+    <p>Outside of work I build things, mostly designed in CAD and 3D-printed: a hand-wired split keyboard, a DIY adjustable-slope putting green, desk and workshop organisers, an office control panel made from my dad's old CB radio, and golf apps for my league.</p>
   </div>
   </section>
+  </div>
 
+  <div>
   <section>
   <p class="label mono"><span class="tee">03</span><span>Elsewhere</span></p>
   <ul class="links mono upper">
     <li><a rel="me" href="https://github.com/kimf">GitHub</a></li>
+    <li><a rel="me" href="https://www.printables.com/@KimFransman_2867101">Printables</a></li>
     <li><a rel="me" href="https://www.linkedin.com/in/kimfransman">LinkedIn</a></li>
-    <li><a rel="me" href="https://www.printables.com/@KimFransman_2867101">Printables</a></li>  </ul>
+  </ul>
   </section>
+
+  <section>
+  <p class="label mono"><span class="tee">04</span><span>Roles</span></p>
+  <div class="body">
+    <ul class="roles mono">
+      <li><span>2026–</span>Co-founder &amp; lead developer, early-stage AI startup</li>
+      <li><span>2025–2026</span>Android/Backend Developer, Readly</li>
+      <li><span>2025</span>Engineering Manager, Knightec Group</li>
+      <li><span>2020–2025</span>Tech Director, Daresay by Knightec</li>
+      <li><span>2014–2020</span>Senior developer, tech lead and team lead, Screen Interaction (renamed Daresay)</li>
+      <li><span>2008–2017</span>Earlier: lead and fullstack developer, mostly Ruby on Rails and React, at Seek Solutions, Zmart and Mynewsdesk</li>
+    </ul>
+    <p class="roles-more mono">Full history on <a href="https://www.linkedin.com/in/kimfransman">LinkedIn</a>.</p>
+  </div>
+  </section>
+  </div>
   </div>
 </main>
 

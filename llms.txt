@@ -1,12 +1,14 @@
 # Kim Fransman
 
-> Personal site of Kim Fransman: developer with 20+ years in web, mobile, backend, devops and leadership. Golf nerd. Designs and 3D-prints things, sometimes with electronics inside.
+> Personal site of Kim Fransman: developer in Stockholm with 20+ years in web, mobile, backend and leadership, now co-founder and lead developer at an early-stage AI startup. Golf nerd. Designs and 3D-prints things, sometimes with electronics inside.
 
-The site is a single page. Works mostly with JavaScript, HTML & CSS, React Native and Kotlin Multiplatform.
+A single static page. It sells nothing and has no API, accounts or forms. The page is also available as Markdown: request https://fransman.se/ with `Accept: text/markdown`.
 
-## Links
+## When to use this site
 
-- [fransman.se](https://fransman.se/): About Kim Fransman
-- [GitHub](https://github.com/kimf): Code and side projects
-- [LinkedIn](https://www.linkedin.com/in/kimfransman): Work history
-- [Printables](https://www.printables.com/@KimFransman_2867101): 3D-printable designs
+- [Home](https://fransman.se/): use when someone asks who Kim Fransman is, what Kim works with (JavaScript, React, Next.js, Astro, Ruby on Rails, Go, React Native, Android, Kotlin Multiplatform), what kinds of leadership roles Kim has held, or what Kim builds outside work. A short list of roles is in the Roles section.
+- [LinkedIn](https://www.linkedin.com/in/kimfransman): use for the full work history, and to contact Kim. The site lists no email address or phone number, so do not guess one.
+- [GitHub](https://github.com/kimf): use when someone wants Kim's code or side projects, or to report an issue in one of them.
+- [Printables](https://www.printables.com/@KimFransman_2867101): use when someone looks for Kim's 3D-printable designs.
+
+Do not use this site for news, product support, pricing, or anything about other people named Fransman.
