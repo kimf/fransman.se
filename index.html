@@ -86,31 +86,18 @@
     }
     a { color: inherit; }
 
-    /* Rulers from the Flows & Layers 3D area, in real units: 1mm minor, 5mm mid, 1cm major ticks. */
-    body { padding-top: 14px; }
-    .ruler-x, .ruler-r {
+    /* Ruler from the Flows & Layers 3D area, in real units: 1mm minor, 5mm mid, 1cm major ticks. */
+    .ruler-r {
       position: fixed;
       z-index: 40;
       pointer-events: none;
       background-color: var(--ink);
       --tick: color-mix(in srgb, var(--blueprint) 55%, transparent);
     }
-    .ruler-x {
-      inset: 0 0 auto 0;
-      height: 14px;
-      border-bottom: 1px solid var(--rule);
-      background-image:
-        repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 1cm),
-        repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 5mm),
-        repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 1mm);
-      background-size: 100% 100%, 100% 8px, 100% 4px;
-      background-position: 0 0, 0 100%, 0 100%;
-      background-repeat: repeat-x;
-    }
     /* Right ruler: wider, numbered in cm. Hidden on phones. */
     .ruler-r {
       display: none;
-      top: 14px;
+      top: 0;
       bottom: 0;
       right: 0;
       width: 40px;
@@ -311,7 +298,6 @@
   </style>
 </head>
 <body>
-<div class="ruler-x" aria-hidden="true"></div>
 <div class="ruler-r" aria-hidden="true"><span style="top:1cm">1</span><span style="top:2cm">2</span><span style="top:3cm">3</span><span style="top:4cm">4</span><span style="top:5cm">5</span><span style="top:6cm">6</span><span style="top:7cm">7</span><span style="top:8cm">8</span><span style="top:9cm">9</span><span style="top:10cm">10</span><span style="top:11cm">11</span><span style="top:12cm">12</span><span style="top:13cm">13</span><span style="top:14cm">14</span><span style="top:15cm">15</span><span style="top:16cm">16</span><span style="top:17cm">17</span><span style="top:18cm">18</span><span style="top:19cm">19</span><span style="top:20cm">20</span><span style="top:21cm">21</span><span style="top:22cm">22</span><span style="top:23cm">23</span><span style="top:24cm">24</span><span style="top:25cm">25</span><span style="top:26cm">26</span><span style="top:27cm">27</span><span style="top:28cm">28</span><span style="top:29cm">29</span><span style="top:30cm">30</span><span style="top:31cm">31</span><span style="top:32cm">32</span><span style="top:33cm">33</span><span style="top:34cm">34</span><span style="top:35cm">35</span><span style="top:36cm">36</span><span style="top:37cm">37</span><span style="top:38cm">38</span><span style="top:39cm">39</span><span style="top:40cm">40</span></div>
 
 <main>
