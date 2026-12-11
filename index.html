@@ -144,7 +144,7 @@
     .links a { text-decoration: none; }
     .links a:hover { color: var(--accent); }
 
-    main { flex: 1; padding-bottom: 6rem; }
+    main { flex: 1; padding-bottom: 3rem; }
     /* Phone: small avatar beside the name, intro below. Desktop: full-size avatar right of both. */
     .hero { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 1rem; padding: 3.5rem 1rem 2.5rem; }
     .hero .intro { grid-column: 1 / -1; }
@@ -154,7 +154,7 @@
 
     /* Avatar in a frame with crosshair marks on two corners (the hub's .frame). */
     .frame { position: relative; border: 1px solid var(--rule); }
-    .frame::before, .frame::after, .tee::after, .links li::before, .links li::after {
+    .frame::before, .frame::after, .tee::after, .dim::before, .dim::after, .links li::before, .links li::after {
       content: "";
       position: absolute;
       width: 9px;
@@ -213,6 +213,101 @@
       .cols { display: grid; grid-template-columns: minmax(0, calc(65ch + 4rem)) minmax(22rem, 1fr); }
       .cols > div + div { border-left: 1px solid var(--rule); }
     }
+    /* The course from Tisdagsgolfen at the foot of the page, with me on the tee. --u is one art pixel:
+       course.webp is 257 of them wide, capped at 3px so a wide screen gets more trees, not a giant golfer. */
+    .course-scene {
+      --u: clamp(1.75px, 100vw / 257, 3px);
+      position: relative;
+      background: url(/golf/course-right.webp) calc(50% + var(--u) * 160.5) 0 / calc(var(--u) * 64) calc(var(--u) * 89) repeat-x;
+      image-rendering: pixelated;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    @media (min-width: 640px) { .course-scene { --u: clamp(1.75px, (100vw - 40px) / 257, 3px); } }
+    /* Left of the course on a wide screen: tiles cut from its own trees. The right tile is the background above. */
+    .course-scene::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc(50% - var(--u) * 128.5);
+      height: calc(var(--u) * 89);
+      background: url(/golf/course-left.webp) 100% 0 / calc(var(--u) * 64) 100% repeat-x;
+    }
+    .stage {
+      position: relative;
+      width: calc(var(--u) * 257);
+      height: calc(var(--u) * 89);
+      left: 50%;
+      translate: -50%;
+      background: url(/golf/course.webp) 0 0 / 100% 100%;
+    }
+    /* My shadow on the tee. */
+    .stage::before {
+      content: "";
+      position: absolute;
+      left: calc(var(--u) * 46);
+      bottom: calc(var(--u) * 7);
+      width: calc(var(--u) * 34);
+      height: calc(var(--u) * 3);
+      background: #37773c;
+    }
+    /* golfer.webp is ten frames of the swing; the ball is its own 4x4 sprite on the tee until it is hit. */
+    .golfer {
+      position: absolute;
+      left: calc(var(--u) * 21);
+      bottom: calc(var(--u) * 7);
+      width: calc(var(--u) * 78);
+      height: calc(var(--u) * 71);
+      background: url(/golf/golfer.webp) 0 0 / 1000% 100%;
+    }
+    .ball {
+      position: absolute;
+      left: calc(var(--u) * 62);
+      top: calc(var(--u) * 77);
+      width: calc(var(--u) * 4);
+      height: calc(var(--u) * 4);
+      background: url(/golf/ball.webp) 0 0 / 100% 100%;
+    }
+    .swing .golfer { animation: swing 3.4s step-end; }
+    /* Address, takeaway, half-way back, top, downswing, impact, release, then three into the finish. Contact at 0.98s. */
+    @keyframes swing {
+      0% { background-position-x: 0%; }
+      5.65% { background-position-x: calc(100% / 9); }
+      10.59% { background-position-x: calc(200% / 9); }
+      14.82% { background-position-x: calc(300% / 9); }
+      22.59% { background-position-x: calc(400% / 9); }
+      26.12% { background-position-x: calc(500% / 9); }
+      28.94% { background-position-x: calc(600% / 9); }
+      31.76% { background-position-x: calc(700% / 9); }
+      34.59% { background-position-x: calc(800% / 9); }
+      37.41%, 100% { background-position-x: 100%; }
+    }
+    /* Where the ball stopped, drawn as a CAD dimension from the tee. One art pixel is one metre. Fixed light
+       colours, because it sits on the grass in both schemes. */
+    .dim {
+      --blueprint: #d6ecf3;
+      position: absolute;
+      left: calc(var(--u) * 64);
+      top: calc(var(--u) * 85);
+      height: 1px;
+      background: var(--blueprint);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .dim.on { opacity: 1; }
+    .dim::before { top: -4px; left: -4px; }
+    .dim::after { top: -4px; right: -5px; }
+    .dim span {
+      position: absolute;
+      left: 50%;
+      bottom: 3px;
+      translate: -50%;
+      white-space: nowrap;
+      font: 10px/1 var(--mono);
+      letter-spacing: 0.025em;
+      color: #f2f0ea;
+    }
   </style>
 </head>
 <body>
@@ -225,7 +320,7 @@
       <p class="kicker mono upper">Subject / 01</p>
       <h1>Kim Fransman</h1>
     </div>
-    <div class="frame"><img class="avatar" src="avatar.webp" width="192" height="192" fetchpriority="high" alt="Kim Fransman pixel avatar" /></div>
+    <div class="frame"><img class="avatar" src="avatar-golf.webp" width="192" height="192" fetchpriority="high" alt="Kim Fransman pixel avatar" /></div>
     <p class="intro">Father · Golf-nerd² · Developer of stuff · Designs and 3D&#8209;prints things, sometimes with electronics inside. Starter of too many unfinished side projects.</p>
   </section>
 
@@ -269,6 +364,94 @@
   </div>
   </div>
 </main>
+
+<div class="course-scene" aria-hidden="true">
+  <div class="stage">
+    <div class="golfer"></div>
+    <div class="ball"></div>
+    <div class="dim"><span></span></div>
+  </div>
+</div>
+
+<script>
+  // Ported from Tisdagsgolfen's CourseScene. The ball's path, in art pixels from the tee (x right, y down):
+  // low launch, late apex, steep drop, one hop, a roll, and holed about half the time.
+  (() => {
+    const CUP = 139; // the flag, from the tee
+    const FPS = 30;
+    const ground = (x) => -15 * Math.min(1, x / 120); // the green lies further off, higher up
+
+    const ballPath = () => {
+      const holed = Math.random() < 0.5;
+      const long = !holed && Math.random() < 0.5;
+      const rest = holed ? CUP : long ? CUP + 9 + Math.random() * 8 : CUP - 8 - Math.random() * 8;
+      const carry = rest - (holed ? 14 : long ? 12 : 18);
+      const hop = 6 + Math.random() * 4;
+      const frames = [{ x: 0, y: 0 }];
+      const at = (n, f) => { for (let i = 1; i <= n; i++) frames.push(f(i / n)); };
+      const apex = 52 + Math.random() * 10;
+      at(Math.round(0.95 * FPS), (t) => {
+        const s = (1 - Math.exp(-1.8 * t)) / (1 - Math.exp(-1.8));
+        return { x: carry * s, y: ground(carry * s) - (apex * 27 * s * s * (1 - s)) / 4 };
+      });
+      at(Math.round(0.3 * FPS), (t) => {
+        const x = carry + hop * t;
+        return { x, y: ground(x) - 16 * t * (1 - t) };
+      });
+      at(Math.round(0.5 * FPS), (t) => {
+        const x = carry + hop + (rest - carry - hop) * (1 - (1 - t) ** 2);
+        return { x, y: ground(x) };
+      });
+      if (holed) frames.push({ x: rest, y: ground(rest) + 2 }, { x: rest, y: ground(rest) + 2, hidden: true });
+      return { frames, rest: Math.round(rest), holed };
+    };
+
+    const scene = document.querySelector(".course-scene");
+    const ball = scene.querySelector(".ball");
+    const dim = scene.querySelector(".dim");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let measure;
+    // Contact at 0.98s; back at address with a new ball on the tee at 3.4s.
+    const swing = () => {
+      ball.getAnimations().forEach((a) => a.cancel());
+      clearTimeout(measure);
+      dim.classList.remove("on");
+      scene.classList.remove("swing");
+      void scene.offsetWidth; // restart if already swinging
+      scene.classList.add("swing");
+
+      const u = ball.offsetWidth / 4;
+      const { frames, rest, holed } = ballPath();
+      const total = 3400 - 980;
+      const key = ({ x, y, hidden }, ms) => ({
+        transform: `translate(${Math.round(x) * u}px, ${Math.round(y) * u}px)`,
+        opacity: hidden ? 0 : 1,
+        offset: ms / total,
+        easing: "step-end",
+      });
+      const last = { ...frames.at(-1), hidden: true };
+      ball.animate(
+        [...frames.map((f, i) => key(f, (i * 1000) / FPS)), key(last, total - 300), key(last, total)],
+        { duration: total, delay: 980 }
+      );
+
+      // When it stops, measure it.
+      const off = rest - CUP;
+      dim.style.width = `${rest * u}px`;
+      dim.firstChild.textContent = holed ? `${rest} m · HOLED` : `${rest} m · ${Math.abs(off)} m ${off > 0 ? "long" : "short"}`;
+      measure = setTimeout(() => dim.classList.add("on"), 980 + ((frames.length - 1) * 1000) / FPS);
+    };
+
+    scene.addEventListener("click", swing);
+    document.querySelector(".avatar").addEventListener("click", swing);
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      setTimeout(swing, 500);
+    }, { threshold: 0.6 }).observe(scene);
+  })();
+</script>
 
 </body>
 </html>
