@@ -45,7 +45,7 @@
       --paper: #e8e6df;
       --muted: #9a9890;
       --rule: #3a3c37;
-      --blueprint: #7fa9b8;
+      --blueprint: #a3cbd9;
       --accent: #e3a934;
       --sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
       --mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -56,7 +56,7 @@
         --paper: #161714;
         --muted: #5e5c55;
         --rule: #cfccc2;
-        --blueprint: #2f6577;
+        --blueprint: #1d4c5c;
         --accent: #855b00;
       }
     }
@@ -293,9 +293,19 @@
       letter-spacing: 0.025em;
       color: #f2f0ea;
     }
-    .dim span { left: 50%; bottom: 4px; translate: -50%; }
-    /* Running score for this browser, in the sky band. */
-    .card { top: 0.75rem; right: 1rem; margin: 0; color: var(--muted); }
+    /* A dark chip behind the label, so it reads on the light fairway too. */
+    .dim span { left: 50%; bottom: 4px; translate: -50%; padding: 3px 6px; background: rgb(15 16 14 / 0.8); }
+    /* Running score for this browser: a little clubhouse scoreboard hanging in the sky band. */
+    .card {
+      top: 0.75rem;
+      right: 1rem;
+      margin: 0;
+      padding: 7px 10px;
+      background: #173b2a;
+      color: #fcf5d8;
+      box-shadow: 0 0 0 2px #0f100e, 0 0 0 4px #d6c48a, 4px 4px 0 4px #0f100e;
+    }
+    .card b { font-weight: inherit; color: #fdbb50; }
     @media (min-width: 640px) { .card { right: 2rem; } }
     /* Words that pop out of the course: FORE!, THUNK, ACE. A hard one-pixel shadow keeps them pixel-art. */
     .pop { translate: -50% -100%; text-transform: uppercase; text-shadow: 1px 1px 0 #0f100e; pointer-events: none; }
@@ -425,10 +435,13 @@
     };
 
     // Score for this browser. Only swings someone asked for count, not the one he takes on his own.
-    const stats = JSON.parse(localStorage.getItem("golf") || "null") || { swings: 0, holed: 0, best: null };
+    // Coerced to numbers: the scoreboard writes these with innerHTML.
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem("golf")) || {}; } catch {}
+    const stats = { swings: +saved.swings || 0, holed: +saved.holed || 0, best: Number.isFinite(+saved.best) && saved.best != null ? +saved.best : null };
     const showCard = () => {
-      if (!stats.swings) return;
-      card.textContent = `SWINGS ${stats.swings} · HOLED ${stats.holed}` + (stats.best == null ? "" : ` · BEST ${stats.best} m`);
+      card.innerHTML = !stats.swings ? "CLICK THE COURSE TO PLAY"
+        : `SWINGS <b>${stats.swings}</b> · HOLED <b>${stats.holed}</b>` + (stats.best == null ? "" : ` · BEST <b>${stats.best} m</b>`);
     };
     const score = (shot) => {
       stats.swings++;
@@ -469,7 +482,7 @@
       }
     };
 
-    let measure, streak = 0;
+    let measure, streak = 0, played = false;
     const restartSwing = () => {
       ball.getAnimations().forEach((a) => a.cancel());
       clearTimeout(measure);
@@ -480,6 +493,7 @@
     };
 
     const swing = ({ aim, counts } = {}) => {
+      if (counts) played = true;
       restartSwing();
       const u = ball.offsetWidth / 4;
       const shot = ballPath(aim);
@@ -532,6 +546,7 @@
     // Type "fore": a shank off the heading (or the top of the screen) and back down onto the course.
     const fore = () => {
       const go = () => {
+        played = true;
         restartSwing();
         clearTimeout(measure);
         ball.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: 3400 - CONTACT, delay: CONTACT, easing: "step-end" });
@@ -583,7 +598,7 @@
     new IntersectionObserver(([entry], observer) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      setTimeout(swing, 500);
+      setTimeout(() => played || swing(), 500); // not over a shot someone already took
     }, { threshold: 0.6 }).observe(scene);
   })();
 </script>
