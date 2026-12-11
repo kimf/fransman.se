@@ -86,42 +86,6 @@
     }
     a { color: inherit; }
 
-    /* Ruler from the Flows & Layers 3D area, in real units: 1mm minor, 5mm mid, 1cm major ticks. */
-    .ruler-r {
-      position: fixed;
-      z-index: 40;
-      pointer-events: none;
-      background-color: var(--ink);
-      --tick: color-mix(in srgb, var(--blueprint) 55%, transparent);
-    }
-    /* Right ruler: wider, numbered in cm. Hidden on phones. */
-    .ruler-r {
-      display: none;
-      top: 0;
-      bottom: 0;
-      right: 0;
-      width: 40px;
-      overflow: hidden;
-      border-left: 1px solid var(--rule);
-      background-image:
-        repeating-linear-gradient(to bottom, var(--tick) 0 1px, transparent 1px 1cm),
-        repeating-linear-gradient(to bottom, var(--tick) 0 1px, transparent 1px 5mm),
-        repeating-linear-gradient(to bottom, var(--tick) 0 1px, transparent 1px 1mm);
-      background-repeat: repeat-y;
-      background-size: 14px 100%, 9px 100%, 5px 100%;
-      background-position: 100% 0, 100% 0, 100% 0;
-    }
-    .ruler-r span {
-      position: absolute;
-      right: 17px;
-      translate: 0 -50%;
-      font: 10px var(--mono);
-      color: var(--muted);
-    }
-    @media (min-width: 640px) {
-      body { padding-right: 40px; }
-      .ruler-r { display: block; }
-    }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
     main { max-width: 72rem; width: 100%; margin: 0 auto; }
@@ -151,6 +115,7 @@
         linear-gradient(var(--blueprint), var(--blueprint)) center / 1px 100% no-repeat,
         linear-gradient(var(--blueprint), var(--blueprint)) center / 100% 1px no-repeat;
     }
+    button.frame { display: block; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
     .frame::before { top: -5px; left: -5px; }
     .frame::after { bottom: -5px; right: -5px; }
     .avatar { display: block; width: 64px; height: 64px; padding: 5px; image-rendering: pixelated; }
@@ -172,11 +137,10 @@
     .roles span { color: var(--blueprint); }
     .body .roles-more { margin-top: 0.75rem; }
 
-    .links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; padding: 1.5rem 1rem 2.5rem; list-style: none; }
-    /* Equal-width cells across the column; basis 0 + max-content min-width keeps them equal yet wraps on narrow phones. */
-    .links li { position: relative; flex: 1 1 0; min-width: max-content; }
+    .links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0; padding: 1.5rem 1rem 2.5rem; list-style: none; }
+    .links li { position: relative; }
     /* Buttons a step more visible than the structural rules, so they read as links rather than grid. */
-    .links a { display: block; text-align: center; border: 1px solid color-mix(in srgb, var(--rule) 70%, var(--paper)); padding: 0.5rem 1rem; }
+    .links a { display: block; text-align: center; border: 1px solid color-mix(in srgb, var(--rule) 70%, var(--paper)); padding: 0.5rem 0.25rem; white-space: nowrap; }
     /* Hover: the avatar frame's crosshair corners. */
     .links li::before { top: -5px; left: -5px; }
     .links li::after { bottom: -5px; right: -5px; }
@@ -189,6 +153,7 @@
 
     @media (min-width: 640px) {
       .hero, .label span, .body, .links { padding-inline: 2rem; }
+      .links { gap: 0.75rem; }
       h1 { font-size: 3.75rem; }
       .hero { column-gap: 2rem; }
       .hero .intro { grid-column: 1; }
@@ -201,25 +166,56 @@
       .cols > div + div { border-left: 1px solid var(--rule); }
     }
     /* The course from Tisdagsgolfen at the foot of the page, with me on the tee. --u is one art pixel:
-       course.webp is 257 of them wide, capped at 3px so a wide screen gets more trees, not a giant golfer. */
+       course.webp is 257 of them wide, capped at 3px so a wide screen gets more trees, not a giant golfer.
+       Above the art, a band of dusk sky fades into the page so the treetops don't stop dead against it. */
     .course-scene {
       --u: clamp(1.75px, 100vw / 257, 3px);
+      --sky: calc(var(--u) * 36);
+      --course: url(/golf/course.webp);
+      --course-left: url(/golf/course-left.webp);
+      --course-right: url(/golf/course-right.webp);
+      --glow-high: rgb(120 80 150 / 0.3);
+      --glow-low: rgb(240 150 80 / 0.55);
       position: relative;
-      background: url(/golf/course-right.webp) calc(50% + var(--u) * 160.5) 0 / calc(var(--u) * 64) calc(var(--u) * 89) repeat-x;
+      padding-top: var(--sky);
+      background:
+        var(--course-right) calc(50% + var(--u) * 160.5) var(--sky) / calc(var(--u) * 64) calc(var(--u) * 89) repeat-x,
+        linear-gradient(transparent, var(--glow-high) var(--sky), var(--glow-low) calc(var(--sky) + var(--u) * 50)) 0 0 / 100% calc(var(--sky) + var(--u) * 60) no-repeat;
       image-rendering: pixelated;
       overflow: hidden;
-      cursor: pointer;
+      cursor: crosshair;
     }
-    @media (min-width: 640px) { .course-scene { --u: clamp(1.75px, (100vw - 40px) / 257, 3px); } }
+    @media (prefers-color-scheme: light) {
+      .course-scene { --glow-high: rgb(250 180 150 / 0.3); --glow-low: rgb(250 160 90 / 0.6); }
+    }
+    /* After 21 and before 6 the sun is down: moonlit art, a moon, a blue glow. */
+    .course-scene.night {
+      --course: url(/golf/course-night.webp);
+      --course-left: url(/golf/course-left-night.webp);
+      --course-right: url(/golf/course-right-night.webp);
+      --glow-high: rgb(40 60 110 / 0.3);
+      --glow-low: rgb(60 85 140 / 0.55);
+    }
+    .night .golfer, .night .ball { filter: brightness(0.6) saturate(0.8); }
+    .moon {
+      display: none;
+      position: absolute;
+      top: calc(var(--u) * 12);
+      left: calc(50% + var(--u) * 40);
+      width: calc(var(--u) * 11);
+      height: calc(var(--u) * 11);
+      background: url(/golf/moon.webp) 0 0 / 100% 100%;
+    }
+    .night .moon { display: block; }
     /* Left of the course on a wide screen: tiles cut from its own trees. The right tile is the background above. */
     .course-scene::before {
       content: "";
       position: absolute;
-      top: 0;
+      top: var(--sky);
       left: 0;
       width: calc(50% - var(--u) * 128.5);
       height: calc(var(--u) * 89);
-      background: url(/golf/course-left.webp) 100% 0 / calc(var(--u) * 64) 100% repeat-x;
+      background: var(--course-left) 100% 0 / calc(var(--u) * 64) 100% repeat-x;
     }
     .stage {
       position: relative;
@@ -227,7 +223,7 @@
       height: calc(var(--u) * 89);
       left: 50%;
       translate: -50%;
-      background: url(/golf/course.webp) 0 0 / 100% 100%;
+      background: var(--course) 0 0 / 100% 100%;
     }
     /* My shadow on the tee. */
     .stage::before {
@@ -239,6 +235,7 @@
       height: calc(var(--u) * 3);
       background: #37773c;
     }
+    .night .stage::before { background: #173b38; }
     /* golfer.webp is ten frames of the swing; the ball is its own 4x4 sprite on the tee until it is hit. */
     .golfer {
       position: absolute;
@@ -248,14 +245,15 @@
       height: calc(var(--u) * 71);
       background: url(/golf/golfer.webp) 0 0 / 1000% 100%;
     }
-    .ball {
-      position: absolute;
-      left: calc(var(--u) * 62);
-      top: calc(var(--u) * 77);
+    .ball, .flyer {
       width: calc(var(--u) * 4);
       height: calc(var(--u) * 4);
       background: url(/golf/ball.webp) 0 0 / 100% 100%;
+      image-rendering: pixelated;
     }
+    .ball { position: absolute; left: calc(var(--u) * 62); top: calc(var(--u) * 77); }
+    /* The shanked ball leaves the course, so it flies in the viewport, not the scene. */
+    .flyer { --u: clamp(1.75px, 100vw / 257, 3px); position: fixed; z-index: 50; pointer-events: none; }
     .swing .golfer { animation: swing 3.4s step-end; }
     /* Address, takeaway, half-way back, top, downswing, impact, release, then three into the finish. Contact at 0.98s. */
     @keyframes swing {
@@ -285,28 +283,34 @@
     .dim.on { opacity: 1; }
     .dim::before { top: -4px; left: -4px; }
     .dim::after { top: -4px; right: -5px; }
-    .dim span {
+    /* Out of bounds: no distance to draw, only the label over the tee. */
+    .dim.ob { background: none; }
+    .dim.ob::before, .dim.ob::after { display: none; }
+    .dim span, .card, .pop {
       position: absolute;
-      left: 50%;
-      bottom: 3px;
-      translate: -50%;
       white-space: nowrap;
-      font: 10px/1 var(--mono);
+      font: 12px/1 var(--mono);
       letter-spacing: 0.025em;
       color: #f2f0ea;
     }
-  </style>
+    .dim span { left: 50%; bottom: 4px; translate: -50%; }
+    /* Running score for this browser, in the sky band. */
+    .card { top: 0.75rem; right: 1rem; margin: 0; color: var(--muted); }
+    @media (min-width: 640px) { .card { right: 2rem; } }
+    /* Words that pop out of the course: FORE!, THUNK, ACE. A hard one-pixel shadow keeps them pixel-art. */
+    .pop { translate: -50% -100%; text-transform: uppercase; text-shadow: 1px 1px 0 #0f100e; pointer-events: none; }
+    .pop.big { font-size: calc(var(--u) * 7); color: #fdbb50; }
+    .confetti { position: absolute; width: calc(var(--u) * 2); height: calc(var(--u) * 2); pointer-events: none; }
+  </style>  </style>
 </head>
 <body>
-<div class="ruler-r" aria-hidden="true"><span style="top:1cm">1</span><span style="top:2cm">2</span><span style="top:3cm">3</span><span style="top:4cm">4</span><span style="top:5cm">5</span><span style="top:6cm">6</span><span style="top:7cm">7</span><span style="top:8cm">8</span><span style="top:9cm">9</span><span style="top:10cm">10</span><span style="top:11cm">11</span><span style="top:12cm">12</span><span style="top:13cm">13</span><span style="top:14cm">14</span><span style="top:15cm">15</span><span style="top:16cm">16</span><span style="top:17cm">17</span><span style="top:18cm">18</span><span style="top:19cm">19</span><span style="top:20cm">20</span><span style="top:21cm">21</span><span style="top:22cm">22</span><span style="top:23cm">23</span><span style="top:24cm">24</span><span style="top:25cm">25</span><span style="top:26cm">26</span><span style="top:27cm">27</span><span style="top:28cm">28</span><span style="top:29cm">29</span><span style="top:30cm">30</span><span style="top:31cm">31</span><span style="top:32cm">32</span><span style="top:33cm">33</span><span style="top:34cm">34</span><span style="top:35cm">35</span><span style="top:36cm">36</span><span style="top:37cm">37</span><span style="top:38cm">38</span><span style="top:39cm">39</span><span style="top:40cm">40</span></div>
-
 <main>
   <section class="hero">
     <div>
       <p class="kicker mono upper">Subject / 01</p>
       <h1>Kim Fransman</h1>
     </div>
-    <div class="frame"><img class="avatar" src="avatar-golf.webp" width="192" height="192" fetchpriority="high" alt="Kim Fransman pixel avatar" /></div>
+    <button class="frame" type="button" aria-label="Take a swing"><img class="avatar" src="avatar-golf.webp" width="192" height="192" fetchpriority="high" alt="" /></button>
     <p class="intro">Father · Golf-nerd² · Developer of stuff · Designs and 3D&#8209;prints things, sometimes with electronics inside. Starter of too many unfinished side projects.</p>
   </section>
 
@@ -352,6 +356,8 @@
 </main>
 
 <div class="course-scene" aria-hidden="true">
+  <div class="moon"></div>
+  <p class="card"></p>
   <div class="stage">
     <div class="golfer"></div>
     <div class="ball"></div>
@@ -360,29 +366,55 @@
 </div>
 
 <script>
-  // Ported from Tisdagsgolfen's CourseScene. The ball's path, in art pixels from the tee (x right, y down):
-  // low launch, late apex, steep drop, one hop, a roll, and holed about half the time.
+  // Ported from Tisdagsgolfen's CourseScene, then made playable: click the course to aim, the avatar to swing,
+  // type "fore" to shank one. Positions are in art pixels from the ball on the tee (x right, y down).
   (() => {
     const CUP = 139; // the flag, from the tee
     const FPS = 30;
+    const CONTACT = 980; // ms into the swing; he is back at address with a new ball at 3400
     const ground = (x) => -15 * Math.min(1, x / 120); // the green lies further off, higher up
 
-    const ballPath = () => {
-      const holed = Math.random() < 0.5;
-      const long = !holed && Math.random() < 0.5;
-      const rest = holed ? CUP : long ? CUP + 9 + Math.random() * 8 : CUP - 8 - Math.random() * 8;
-      const carry = rest - (holed ? 14 : long ? 12 : 18);
-      const hop = 6 + Math.random() * 4;
+    const scene = document.querySelector(".course-scene");
+    const stage = scene.querySelector(".stage");
+    const ball = scene.querySelector(".ball");
+    const dim = scene.querySelector(".dim");
+    const card = scene.querySelector(".card");
+    const hour = new Date().getHours();
+    if (hour >= 21 || hour < 6) scene.classList.add("night");
+
+    // A shot to `aim` metres, or a pitch at the flag that goes in about half the time.
+    // 1 in 50 swings is a shank into the trees.
+    const ballPath = (aim, shank = Math.random() < 0.02) => {
       const frames = [{ x: 0, y: 0 }];
       const at = (n, f) => { for (let i = 1; i <= n; i++) frames.push(f(i / n)); };
-      const apex = 52 + Math.random() * 10;
+      if (shank) {
+        at(12, (t) => ({ x: -38 * t, y: -48 * t + 20 * t * t }));
+        frames.push({ x: -38, y: -28, hidden: true });
+        return { frames, ob: true };
+      }
+      let rest, holed;
+      if (aim) {
+        rest = aim * (1 + (Math.random() - 0.5) * 0.12);
+        holed = Math.abs(rest - CUP) < 2.5;
+      } else {
+        holed = Math.random() < 0.5;
+        const long = !holed && Math.random() < 0.5;
+        rest = long ? CUP + 9 + Math.random() * 8 : CUP - 8 - Math.random() * 8;
+      }
+      if (holed) rest = CUP;
+      rest = Math.min(188, Math.max(12, rest));
+      const roll = Math.min(16, Math.max(3, rest * 0.12));
+      const carry = rest - roll;
+      const hop = roll * 0.45;
+      // Flight: speed falls off (x eases out), the height peaks two thirds out and falls steeply.
+      const apex = (52 + Math.random() * 10) * Math.min(1, (rest / CUP) ** 0.8);
       at(Math.round(0.95 * FPS), (t) => {
         const s = (1 - Math.exp(-1.8 * t)) / (1 - Math.exp(-1.8));
         return { x: carry * s, y: ground(carry * s) - (apex * 27 * s * s * (1 - s)) / 4 };
       });
       at(Math.round(0.3 * FPS), (t) => {
         const x = carry + hop * t;
-        return { x, y: ground(x) - 16 * t * (1 - t) };
+        return { x, y: ground(x) - Math.min(4, roll / 3) * 4 * t * (1 - t) };
       });
       at(Math.round(0.5 * FPS), (t) => {
         const x = carry + hop + (rest - carry - hop) * (1 - (1 - t) ** 2);
@@ -392,24 +424,67 @@
       return { frames, rest: Math.round(rest), holed };
     };
 
-    const scene = document.querySelector(".course-scene");
-    const ball = scene.querySelector(".ball");
-    const dim = scene.querySelector(".dim");
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Score for this browser. Only swings someone asked for count, not the one he takes on his own.
+    const stats = JSON.parse(localStorage.getItem("golf") || "null") || { swings: 0, holed: 0, best: null };
+    const showCard = () => {
+      if (!stats.swings) return;
+      card.textContent = `SWINGS ${stats.swings} · HOLED ${stats.holed}` + (stats.best == null ? "" : ` · BEST ${stats.best} m`);
+    };
+    const score = (shot) => {
+      stats.swings++;
+      if (shot.holed) stats.holed++;
+      else if (!shot.ob) stats.best = Math.min(stats.best ?? Infinity, Math.abs(shot.rest - CUP));
+      try { localStorage.setItem("golf", JSON.stringify(stats)); } catch {}
+      showCard();
+    };
+    showCard();
 
-    let measure;
-    // Contact at 0.98s; back at address with a new ball on the tee at 3.4s.
-    const swing = () => {
+    // Text that pops up at an art-pixel spot on the stage, rises and fades.
+    const pop = (text, x, y, big) => {
+      const el = Object.assign(document.createElement("div"), { className: big ? "pop big" : "pop", textContent: text });
+      const u = ball.offsetWidth / 4;
+      el.style.left = `${x * u}px`;
+      el.style.top = `${y * u}px`;
+      stage.append(el);
+      el.animate([{ transform: "translateY(0)", opacity: 1 }, { offset: 0.7, opacity: 1 }, { transform: `translateY(${-8 * u}px)`, opacity: 0 }],
+        { duration: big ? 2600 : 1400, easing: "steps(8)" }).finished.then(() => el.remove());
+    };
+
+    // Confetti in the course's own colours, out of the hole.
+    const confetti = () => {
+      const u = ball.offsetWidth / 4;
+      const colours = ["#fb9f43", "#fdbb50", "#fcf5d8", "#5fa63e", "#d6ecf3", "#e35b4a"];
+      for (let i = 0; i < 40; i++) {
+        const el = Object.assign(document.createElement("div"), { className: "confetti" });
+        el.style.background = colours[i % colours.length];
+        el.style.left = `${(62 + CUP + 2) * u}px`;
+        el.style.top = `${(77 - 15) * u}px`;
+        stage.append(el);
+        const dx = (Math.random() - 0.5) * 120, up = 30 + Math.random() * 30, fall = 10 + Math.random() * 12;
+        el.animate([
+          { transform: "translate(0, 0)" },
+          { transform: `translate(${Math.round(dx * 0.6) * u}px, ${-Math.round(up) * u}px)`, offset: 0.35 },
+          { transform: `translate(${Math.round(dx) * u}px, ${Math.round(fall) * u}px)`, opacity: 0.8 },
+        ], { duration: 1800 + Math.random() * 800, easing: "steps(18)" }).finished.then(() => el.remove());
+      }
+    };
+
+    let measure, streak = 0;
+    const restartSwing = () => {
       ball.getAnimations().forEach((a) => a.cancel());
       clearTimeout(measure);
-      dim.classList.remove("on");
+      dim.classList.remove("on", "ob");
       scene.classList.remove("swing");
       void scene.offsetWidth; // restart if already swinging
       scene.classList.add("swing");
+    };
 
+    const swing = ({ aim, counts } = {}) => {
+      restartSwing();
       const u = ball.offsetWidth / 4;
-      const { frames, rest, holed } = ballPath();
-      const total = 3400 - 980;
+      const shot = ballPath(aim);
+      const { frames } = shot;
+      const total = 3400 - CONTACT;
       const key = ({ x, y, hidden }, ms) => ({
         transform: `translate(${Math.round(x) * u}px, ${Math.round(y) * u}px)`,
         opacity: hidden ? 0 : 1,
@@ -419,18 +494,92 @@
       const last = { ...frames.at(-1), hidden: true };
       ball.animate(
         [...frames.map((f, i) => key(f, (i * 1000) / FPS)), key(last, total - 300), key(last, total)],
-        { duration: total, delay: 980 }
+        { duration: total, delay: CONTACT }
       );
 
       // When it stops, measure it.
-      const off = rest - CUP;
-      dim.style.width = `${rest * u}px`;
-      dim.firstChild.textContent = holed ? `${rest} m · HOLED` : `${rest} m · ${Math.abs(off)} m ${off > 0 ? "long" : "short"}`;
-      measure = setTimeout(() => dim.classList.add("on"), 980 + ((frames.length - 1) * 1000) / FPS);
+      const stops = CONTACT + ((frames.length - 1) * 1000) / FPS;
+      measure = setTimeout(() => {
+        if (shot.ob) {
+          dim.style.width = "0";
+          dim.classList.add("ob");
+          dim.firstChild.textContent = "OB · in the trees";
+          pop("thunk", 62 - 38 + 2, 77 - 30);
+          streak = 0;
+        } else {
+          const off = shot.rest - CUP;
+          dim.style.width = `${shot.rest * u}px`;
+          dim.firstChild.textContent = shot.holed ? `${shot.rest} m · HOLED` : `${shot.rest} m · ${Math.abs(off)} m ${off > 0 ? "long" : "short"}`;
+          streak = shot.holed ? streak + 1 : 0;
+          if (streak >= 3) {
+            pop(`ACE ×${streak}`, 62 + CUP + 2, 77 - 40, true);
+            confetti();
+          }
+        }
+        dim.classList.add("on");
+        if (counts) score(shot);
+      }, stops);
     };
 
-    scene.addEventListener("click", swing);
-    document.querySelector(".avatar").addEventListener("click", swing);
+    // Click the course to aim: the ball flies at where you clicked, give or take. Behind the tee, it's a pitch at the flag.
+    scene.addEventListener("click", (e) => {
+      const u = ball.offsetWidth / 4;
+      const x = (e.clientX - ball.getBoundingClientRect().left) / u - 2;
+      swing({ aim: x > 15 ? x : undefined, counts: true });
+    });
+    document.querySelector("button.frame").addEventListener("click", () => swing({ counts: true }));
+
+    // Type "fore": a shank off the heading (or the top of the screen) and back down onto the course.
+    const fore = () => {
+      const go = () => {
+        restartSwing();
+        clearTimeout(measure);
+        ball.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: 3400 - CONTACT, delay: CONTACT, easing: "step-end" });
+        const u = ball.offsetWidth / 4;
+        pop("fore!", 40, 77 - 72, true);
+        setTimeout(() => {
+          const from = ball.getBoundingClientRect();
+          const h1 = document.querySelector("h1").getBoundingClientRect();
+          const hit = h1.bottom > 0 && h1.bottom < from.top
+            ? { x: h1.left + h1.width * 0.6, y: h1.bottom }
+            : { x: from.left + innerWidth * 0.2, y: 0 };
+          const flyer = Object.assign(document.createElement("div"), { className: "flyer" });
+          flyer.style.left = `${from.left}px`;
+          flyer.style.top = `${from.top}px`;
+          document.body.append(flyer);
+          const dx = hit.x - from.left, dy = hit.y - from.top;
+          const pts = [];
+          const step = (n, f) => { for (let i = 1; i <= n; i++) pts.push(f(i / n)); };
+          step(16, (t) => ({ x: dx * t, y: dy * (1 - (1 - t) ** 2) })); // up, slowing
+          step(24, (t) => ({ x: dx * (1 - 0.7 * t), y: dy * (1 - t * t) })); // bounce back down
+          step(8, (t) => ({ x: dx * 0.3 * (1 - t), y: -16 * u * 4 * t * (1 - t) })); // one hop onto the tee
+          const snap = (v) => Math.round(v / u) * u;
+          flyer.animate(pts.map((p) => ({ transform: `translate(${snap(p.x)}px, ${snap(p.y)}px)` })),
+            { duration: (pts.length * 1000) / FPS, easing: "linear" }).finished.then(() => flyer.remove());
+          stats.swings++;
+          try { localStorage.setItem("golf", JSON.stringify(stats)); } catch {}
+          showCard();
+        }, CONTACT);
+      };
+      const r = scene.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0) go();
+      else { scene.scrollIntoView({ behavior: "smooth", block: "end" }); setTimeout(go, 700); }
+    };
+    let typed = "";
+    addEventListener("keydown", (e) => {
+      if (e.key.length !== 1 || e.metaKey || e.ctrlKey || e.altKey) return;
+      typed = (typed + e.key.toLowerCase()).slice(-4);
+      if (typed === "fore") fore();
+    });
+
+    console.log(
+      "%c   o\n  /|\\_\n  / \\    ⛳\n%cReading the source? You're my kind of people.\nPsst: type fore.",
+      "font: 14px monospace; color: #5fa63e",
+      "font: 12px monospace"
+    );
+
+    // He swings on his own once, when the course comes into view. Not for people who asked for less motion.
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     new IntersectionObserver(([entry], observer) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
